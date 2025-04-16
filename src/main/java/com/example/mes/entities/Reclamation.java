@@ -1,9 +1,8 @@
 package com.example.mes.entities;
 
-
-
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -23,11 +22,22 @@ public class Reclamation {
     @Column(nullable = false)
     private Boolean prioriteDemande; // Priority of the request (True or False)
 
-    @Enumerated(EnumType.STRING) // Store the enum as a string in the database
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TypeRec type; // Type of the reclamation (Technical, Administrative, etc.)
-    
-    @Enumerated(EnumType.STRING)  // Store the enum as a string in the database
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StatutRec statut;
+
+    @Column(name = "date_creation",  updatable = false)
+    private LocalDateTime dateCreation;
+
+    @Column(name = "date_fin")
+    private LocalDateTime dateFin;
+
+    @PrePersist
+    protected void onCreate() {
+        this.dateCreation = LocalDateTime.now();
+    }
 }

@@ -30,14 +30,16 @@ public class AuthController {
         return ResponseEntity.ok("User registered successfully");
     }
 
-    // Login user
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody User user) {
+    public ResponseEntity<?> login(@RequestBody User user) {
         Optional<User> existingUser = userRepository.findByEmail(user.getEmail());
 
         if (existingUser.isPresent() && existingUser.get().getPassword().equals(user.getPassword())) {
-            return ResponseEntity.ok("Login successful");
+            return ResponseEntity.ok(existingUser.get()); // Return the user object
         }
+
         return ResponseEntity.status(401).body("Invalid email or password");
     }
+
+    
 }

@@ -39,25 +39,30 @@ public class ReclamationController {
         return ResponseEntity.ok(reclamation);
     }
 
-    // UPDATE: Update the statut of a Reclamation by ID
-    @PutMapping("/{id}/statut")
+    @PutMapping("/statut/{id}")
     public ResponseEntity<Reclamation> updateStatut(@PathVariable Long id, @RequestBody String statut) {
-        // Find the reclamation by id
-        Reclamation reclamation = reclamationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Reclamation not found"));
+    	 System.out.println(">>> Reached updateStatut with ID = " + id + ", statut = " + statut);
+        try {
+            // Clean the string (remove surrounding quotes if present)
+            statut = statut.replace("\"", ""); // Optional, but keeps it robust
 
-        // Map the String statut to the Statut enum
-        StatutRec statutEnum = StatutRec.valueOf(statut.toUpperCase());
+            StatutRec statutEnum = StatutRec.valueOf(statut.toUpperCase());
 
-        // Update the statut of the reclamation
-        reclamation.setStatut(statutEnum);
+            Reclamation reclamation = reclamationRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Reclamation not found"));
 
-        // Save the updated reclamation
-        Reclamation updatedReclamation = reclamationRepository.save(reclamation);
+            reclamation.setStatut(statutEnum);
+            Reclamation updated = reclamationRepository.save(reclamation);
 
-        // Return the updated reclamation
-        return ResponseEntity.ok(updatedReclamation);
+            return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null); // Invalid statut string
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
     }
+
+
 
 
     // UPDATE: Update the whole Reclamation by ID

@@ -24,4 +24,8 @@ public class Tache {
 
     @Column(nullable = false)
     private String periode; // Ex: "9h-17h"
+    
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }
