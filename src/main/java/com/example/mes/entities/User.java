@@ -1,10 +1,5 @@
 package com.example.mes.entities;
 
-
-
-import java.util.ArrayList;
-import java.util.List;
-
 import jakarta.persistence.*;
 
 @Entity
@@ -28,9 +23,8 @@ public class User {
     private String password;
 
     @Column(nullable = false)
-    private String role;  // User role (e.g., ADMIN, USER)
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Tache> taches = new ArrayList<>();
+    private String role; 
+   
 
 
     // Constructors

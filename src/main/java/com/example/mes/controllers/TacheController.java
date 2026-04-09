@@ -1,63 +1,81 @@
 package com.example.mes.controllers;
 
 
-import com.example.mes.entities.Tache;
-import com.example.mes.repositories.TacheRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import com.example.mes.entities.Tache;
+import com.example.mes.repositories.TacheRepository;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/taches")
+@RequestMapping("/taches")
 public class TacheController {
 
     @Autowired
     private TacheRepository tacheRepository;
 
-    // Create a new task
-    @PostMapping
-    public ResponseEntity<Tache> createTache(@RequestBody Tache tache) {
-        Tache savedTache = tacheRepository.save(tache);
-        return ResponseEntity.status(201).body(savedTache);
-    }
-
-    // Get all tasks
     @GetMapping
     public List<Tache> getAllTaches() {
         return tacheRepository.findAll();
     }
 
-    // Get task by id
     @GetMapping("/{id}")
-    public ResponseEntity<Tache> getTacheById(@PathVariable Long id) {
-        Tache tache = tacheRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tache not found"));
-        return ResponseEntity.ok(tache);
+    public Tache getTacheById(@PathVariable Long id) {
+        return tacheRepository.findById(id).orElse(null);
     }
 
-    // Update a task
+    // ✅ Create a task with only: operateur, machine, ordreDeProduction
+    @PostMapping
+    public Tache createTache(@RequestBody Tache tacheInput) {
+        Tache tache = Tache.builder()
+                .operateur(tacheInput.getOperateur()) // attend un objet User avec un ID valide
+                .machine(tacheInput.getMachine())
+                .ordreDeProduction(tacheInput.getOrdreDeProduction())
+                .dateDebutEstime(tacheInput.getDateDebutEstime())
+                .dateFinEstime(tacheInput.getDateFinEstime())
+                .statut(tacheInput.getStatut())
+                .build();
+
+        return tacheRepository.save(tache);
+    }
+
     @PutMapping("/{id}")
-    public ResponseEntity<Tache> updateTache(@PathVariable Long id, @RequestBody Tache tacheDetails) {
-        Tache tache = tacheRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tache not found"));
-
-        tache.setNom(tacheDetails.getNom());
-        tache.setDate(tacheDetails.getDate());
-        tache.setPeriode(tacheDetails.getPeriode());
-
-        Tache updatedTache = tacheRepository.save(tache);
-        return ResponseEntity.ok(updatedTache);
+    public Tache updateTache(@PathVariable Long id, @RequestBody Tache updatedTache) {
+        return tacheRepository.findById(id).map(tache -> {
+            tache.setOperateur(updatedTache.getOperateur());
+            tache.setMachine(updatedTache.getMachine());
+            tache.setOrdreDeProduction(updatedTache.getOrdreDeProduction());
+            tache.setDateDebutEstime(updatedTache.getDateDebutEstime());
+            tache.setDateDebut(updatedTache.getDateDebut());
+            tache.setDateFinEstime(updatedTache.getDateFinEstime());
+            tache.setDateFin(updatedTache.getDateFin());
+            tache.setStatut(updatedTache.getStatut());
+            return tacheRepository.save(tache);
+        }).orElse(null);
     }
 
-    // Delete a task
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTache(@PathVariable Long id) {
-        Tache tache = tacheRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tache not found"));
-
-        tacheRepository.delete(tache);
-        return ResponseEntity.noContent().build();
+    public void deleteTache(@PathVariable Long id) {
+        tacheRepository.deleteById(id);
+    }
+    
+    
+    @GetMapping("/by-operateur/{operateurId}")
+    public ResponseEntity<?> getTachesByOperateur(@PathVariable Long operateurId) {
+        try {
+            List<Tache> taches = tacheRepository.findByOperateurId(operateurId);
+            if (taches.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Aucune tâche trouvée pour l'opérateur ID: " + operateurId);
+            }
+            return ResponseEntity.ok(taches);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erreur lors de la récupération des tâches : " + e.getMessage());
+        }
     }
 }

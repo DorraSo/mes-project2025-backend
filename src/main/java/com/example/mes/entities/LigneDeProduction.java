@@ -1,15 +1,17 @@
 package com.example.mes.entities;
 
+
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDate;
-import java.util.List;
 
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(name = "ligne_de_production")
 public class LigneDeProduction {
 
     @Id
@@ -19,23 +21,10 @@ public class LigneDeProduction {
     private String nom;
 
     private String description;
+
+    @Column(name = "date_mise_service")
+    private LocalDate dateMiseService;
     
     @Enumerated(EnumType.STRING)
-    private EtatLP etat;
-
-
-    private LocalDate dateMiseEnService;
-
-    private int capacite;
-
-    private String emplacement;
-
-    @ManyToOne
-    private User responsable;
-
-    @ManyToOne
-    private Produit produit;
-
-    @ManyToMany
-    private List<Equipement> equipements;
+    private StatutLP statut;
 }

@@ -1,31 +1,48 @@
 package com.example.mes.entities;
 
+
+
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "taches")
+@Builder
+@Table(name = "tache")
 public class Tache {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String nom;
-
-    @Column(nullable = false)
-    private LocalDate date;
-
-    @Column(nullable = false)
-    private String periode; // Ex: "9h-17h"
-    
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @JoinColumn(name = "id_operateur")
+    private User operateur;
+
+    @ManyToOne
+    @JoinColumn(name = "machine_id")
+    private Machine machine;
+
+    @ManyToOne
+    @JoinColumn(name = "ordre_de_production_id")
+    private OrdreDeProduction ordreDeProduction;
+
+    @Column(name = "date_debut_estime")
+    private LocalDateTime dateDebutEstime;
+
+    @Column(name = "date_debut")
+    private LocalDateTime dateDebut;
+
+    @Column(name = "date_fin_estime")
+    private LocalDateTime dateFinEstime;
+
+    @Column(name = "date_fin")
+    private LocalDateTime dateFin;
+
+    private String statut;
 }
